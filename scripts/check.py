@@ -73,7 +73,7 @@ practice = public/'wiskunde'
 assert {file.name for file in practice.iterdir()} == {
     'index.html', 'practice.css', 'app.mjs', 'graph.mjs', 'language.mjs', 'lesson.mjs',
     'maths.mjs', 'session.mjs', 'stories.mjs', 'lineaire-formules-en-vergelijkingen', 'render-math.mjs',
-    'algebra.mjs', 'algebra-bank.mjs', 'algebra-session.mjs', 'rekenen-met-letters',
+    'algebra.mjs', 'algebra-bank.mjs', 'algebra-session.mjs', 'share.mjs', 'linear-link.mjs', 'rekenen-met-letters',
 }
 practice_html = (practice/'index.html').read_text()
 assert '<html lang="nl">' in practice_html and 'content="noindex"' in practice_html
@@ -95,3 +95,6 @@ algebra_html = (algebra/'index.html').read_text()
 assert 'href="rekenen-met-letters/"' in practice_html and 'data-en="Algebra with Letters"' in practice_html
 assert f'rel="canonical" href="{origin}/wiskunde/rekenen-met-letters/"' in algebra_html
 assert 'src="../algebra.mjs"' in algebra_html and 'id="practice-back" href="../"' in algebra_html
+
+for page in (tool_html, algebra_html):
+    assert 'id="share-question"' in page

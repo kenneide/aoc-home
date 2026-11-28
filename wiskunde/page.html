@@ -17,7 +17,10 @@
         <button type="button" id="new-question"></button>
         <button type="button" id="reveal" aria-controls="solution"></button>
         {extra_actions}
+        <button type="button" id="share-question"></button>
       </div>
+      <input type="url" id="share-link" readonly hidden>
+      <div id="share-status" role="status"></div>
     </div>
     {extra_panel}
     <section id="solution" aria-labelledby="solution-title" hidden>

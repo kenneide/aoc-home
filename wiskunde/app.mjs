@@ -1,3 +1,5 @@
+import {renderShare, sharedQuestion} from './share.mjs';
+import {encodeLinear, decodeLinear} from './linear-link.mjs';
 import {writeMath} from './render-math.mjs';
 import {topics,coord,q} from './maths.mjs';
 import {lesson,label} from './lesson.mjs';
@@ -91,6 +93,7 @@ function render(){
     svg.setAttribute('aria-label',`${t('Grafiek','Graph')}. ${model.graph.axes.join(', ')}. ${series.join(', ')}.`);
   }
   renderGraph();
+  renderShare(encodeLinear(state.p), state.lang);
   save();
 }
 function showQuestion(){
@@ -200,6 +203,10 @@ svg.addEventListener('keydown',e=>{
   } else changeView(v=>({...v,x:v.x+dx/v.z,y:v.y+dy/v.z}));
 });
 try {
+  const linked = decodeLinear(sharedQuestion());
+  if (linked && (!state.p || encodeLinear(linked) !== encodeLinear(state.p))) {
+    Object.assign(state, {p:linked, topic:linked.family, revealed:false, points:[], view:null, series:0});
+  }
   if(!state.p) next(state);
   render();
 } catch (error) {

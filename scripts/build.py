@@ -112,7 +112,7 @@ for name in ['index.html','styles.css','theme.js','assets','design','cv']:
     else:shutil.copy2(source,dest)
 practice_dir=dist/'wiskunde'
 practice_dir.mkdir()
-for name in ['app.mjs', 'graph.mjs', 'language.mjs', 'lesson.mjs', 'maths.mjs', 'session.mjs', 'stories.mjs', 'practice.css', 'render-math.mjs', 'algebra.mjs', 'algebra-bank.mjs', 'algebra-session.mjs']:
+for name in ['app.mjs', 'graph.mjs', 'language.mjs', 'lesson.mjs', 'maths.mjs', 'session.mjs', 'stories.mjs', 'practice.css', 'render-math.mjs', 'algebra.mjs', 'algebra-bank.mjs', 'algebra-session.mjs', 'share.mjs', 'linear-link.mjs']:
     shutil.copy2(ROOT/'wiskunde'/name,practice_dir/name)
 practice_route='/wiskunde/'
 language_switch='''    <div id="languages" role="group" aria-label="Taal">

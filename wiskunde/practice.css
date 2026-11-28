@@ -167,3 +167,6 @@
 .algebra :is(.question-flow, .topic-control) { grid-template-columns: minmax(0, 1fr); }
 .algebra #topic { width: 100%; max-width: 34rem; min-width: 0; }
 .algebra :is(h1, h2) { overflow-wrap: anywhere; }
+
+#share-status:empty { display: none; }
+#share-link { width: 100%; min-width: 0; font: inherit; }

@@ -1,3 +1,4 @@
+import {encodeLinear,decodeLinear} from '../wiskunde/linear-link.mjs';
 import assert from 'node:assert/strict';
 import {families,generate,balance,signature} from '../wiskunde/maths.mjs';
 import {lesson} from '../wiskunde/lesson.mjs';
@@ -20,6 +21,7 @@ for(const family of families){
   for(let i=0;i<count;i++){
     const p=generate(family,rng,i);
     seen.add(signature(p));
+    assert.deepEqual(decodeLinear(encodeLinear(p)), p);
     const nl=lesson(p,'nl'), en=lesson(p,'en');
     assert.deepEqual(nl.intro,en.intro);
     assert(nl.prompts.length&&nl.parts.every(part=>part.length));
@@ -135,3 +137,5 @@ assert.equal(migrated.balance,0);
 assert.deepEqual(migrated.history,[]);
 next(migrated,rng,'balance');
 assert.equal(migrated.p.stage,0);
+
+for (const bad of [null, '', '2.abc', '1.bad', '1.' + 'a'.repeat(701)]) assert.equal(decodeLinear(bad), null);

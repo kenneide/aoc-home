@@ -1,3 +1,4 @@
+import {renderShare, sharedQuestion} from './share.mjs';
 import {topics} from './algebra-bank.mjs';
 import {key, byId, fresh, next, restore} from './algebra-session.mjs';
 import {readLanguage, bindLanguage, renderLanguage} from './language.mjs';
@@ -6,6 +7,10 @@ import {algebraMath} from './render-math.mjs';
 const $ = id => document.getElementById(id);
 let state;
 try { state = restore(localStorage.getItem(key)); } catch { state = fresh(); }
+const linked = byId.get(sharedQuestion());
+if (linked && linked.id !== state.id) {
+  Object.assign(state, {id:linked.id, topic:linked.topic, revealed:false});
+}
 if (!state.id) next(state);
 let lang = readLanguage();
 const t = (nl, en) => lang === 'nl' ? nl : en;
@@ -64,6 +69,7 @@ function render() {
   $('topic').replaceChildren(...Object.entries(topics).map(([id, pair]) => new Option(localized(pair), id)));
   $('topic').value = state.topic;
   const question = byId.get(state.id);
+  renderShare(question.id, lang);
   label('family', localized(topics[question.topic]));
   label('instruction', localized(question.instruction) + ' ' +
     t('Werk de opgave eerst uit op papier.', 'Work out the question on paper first.'));
