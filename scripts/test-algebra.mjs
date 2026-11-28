@@ -7,13 +7,18 @@ const bilingual = pair => {
   assert(pair.every(text => typeof text === 'string' && text.trim()));
   assert.notEqual(...pair);
 };
-assert.equal(byId.size, 90);
-assert.deepEqual(['1.1','1.2','1.3','1.4','1.5'].map(topic => bank.filter(q => q.topic === topic).length), [12,18,12,36,12]);
+const originals = bank.filter(q => !q.id.includes('-v1-'));
+const variants = bank.filter(q => q.id.includes('-v1-'));
+assert.equal(originals.length, 90);
+assert.equal(variants.length, 60);
+assert.equal(byId.size, bank.length);
+assert.equal(new Set(bank.map(q => JSON.stringify(q.prompt))).size, bank.length);
+assert.deepEqual(['1.1','1.2','1.3','1.4','1.5'].map(topic => originals.filter(q => q.topic === topic).length), [12,18,12,36,12]);
 for (let group = 1; group <= 15; group++) {
-  const questions = bank.filter(q => q.group === group);
+  const questions = originals.filter(q => q.group === group);
   assert.deepEqual(questions.map(q => q.difficulty), ['direct','direct','standard','standard','combined','combined']);
   assert.equal(new Set(questions.map(q => JSON.stringify(q.prompt))).size, 6);
-  for (const q of questions) {
+  for (const q of bank.filter(q => q.group === group)) {
     bilingual(q.instruction);
     if (q.prompt.text) bilingual(q.prompt.text);
     else assert(q.prompt.math);
@@ -35,7 +40,7 @@ for (let group = 1; group <= 15; group++) {
 const state = fresh();
 const random = () => 0.42;
 const seen = new Map();
-for (let round = 0; round < 36; round++) {
+for (let round = 0; round < 48; round++) {
   const topics = new Set();
   for (let i = 0; i < 5; i++) {
     next(state, random);
@@ -59,4 +64,4 @@ next(restored);
 assert.equal(restored.revealed, false);
 assert.equal(byId.get(restored.id).topic, '1.2');
 assert.deepEqual(restore('invalid'), fresh());
-console.log('Checked 90 bilingual exercises, 36 mixed rounds and saved exercise state.');
+console.log('Checked 150 bilingual exercises, 48 mixed rounds and saved exercise state.');

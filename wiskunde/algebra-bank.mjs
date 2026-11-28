@@ -230,3 +230,39 @@ bank.push(...problems.map(([text, parts], index) => exercise(15, index, scientif
     ],
   })),
 )));
+
+// Keep parameter values in the IDs. Adding values doesn't change existing links.
+function variation(group, parameters, expressions, explanations) {
+  const instruction = group === 14 ? scientific : simplify;
+  const [source, ...lines] = expressions.map(maths);
+  const question = exercise(group, 2, instruction, {math: source}, [{
+    steps: lines.map((math, i) => ({math, explanation: explanations[i]})),
+  }]);
+  question.id = `${question.topic}-${String(group).padStart(2, '0')}-v1-${parameters.join('-')}`;
+  return question;
+}
+
+const signedConstant = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '';
+
+for (const a of [2, 4, 5]) {
+  for (const b of [3, 6, 7, 8]) {
+    bank.push(
+      variation(1, [a,b], [`${a}(x−${b})−(x+${a})`,
+        `${a}x−${a*b}−x−${a}`, `${a-1 === 1 ? '' : a-1}x−${a*(b+1)}`],
+      [distribute, collect]),
+      variation(4, [a,b], [`[x+${a}|${b}]−[x+${b}|${2*b}]`,
+        `[2(x+${a})|${2*b}]−[x+${b}|${2*b}]`,
+        `[2x+${2*a}−x−${b}|${2*b}]`,
+        `[x${signedConstant(2*a-b)}|${2*b}]`],
+      [denominator, subtraction, collect]),
+      variation(6, [a,b], [`${a}x^2·${b}x−${a}x^3+${b}x^2`,
+        `${a*b}x^3−${a}x^3+${b}x^2`, `${a*(b-1)}x^3+${b}x^2`],
+      [addPowers, collect]),
+      variation(9, [a,b], [`(−${a}x^${b})^3`, `(−${a})^3x^(${b}·3)`,
+        `−${a**3}x^${3*b}`],
+      [productPower, ['Reken de machten uit.', 'Evaluate the powers.']]),
+      variation(14, [a,b], [`0.${'0'.repeat(b-1)}${a}7`, `${a}.7×10^-${b}`],
+      [normalize]),
+    );
+  }
+}
