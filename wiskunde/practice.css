@@ -158,3 +158,12 @@
   background: linear-gradient(to right, var(--series) 55%, transparent 55% 72%, var(--series) 72% 83%, transparent 83%);
 }
 .point.off-line { fill: var(--surface); stroke: var(--series); stroke-width: 2; }
+
+.algebra :is(.notebook, #solution) { min-width: 0; }
+.algebra #prompts:empty { display: none; }
+.algebra #given .equation { margin: 0; }
+.algebra .equation { overflow-x: auto; padding-block: .2em; }
+.algebra .answer { font-weight: 700; }
+.algebra :is(.question-flow, .topic-control) { grid-template-columns: minmax(0, 1fr); }
+.algebra #topic { width: 100%; max-width: 34rem; min-width: 0; }
+.algebra :is(h1, h2) { overflow-wrap: anywhere; }

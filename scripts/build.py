@@ -16,7 +16,7 @@ shared=copy['shared']; homepage=copy['home']; labels=copy['cv']
 company=json.loads((ROOT/'design/company.json').read_text())
 linkedin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.75H4.98V9.2h2.95v9.55ZM6.45 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.3 10.85H15.8V14.1c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.51V9.2h2.83v1.3h.04c.4-.76 1.36-1.56 2.8-1.56 3 0 3.57 1.98 3.57 4.55v5.26Z"/></svg>'
 def social(): return f'<a class="social" aria-label="{e(shared['linkedin'])}" href="{cv["linkedin"]}">{linkedin}<span>{e(shared['linkedin'])}</span></a>'
-def shell(title,desc,body,prefix='',is_cv=False,not_found=False, practice_route=None, practice_assets=''):
+def shell(title,desc,body,prefix='',is_cv=False,not_found=False, practice_route=None, practice_assets='', practice_module=None):
     origin=copy['site']['origin']
     url=origin+('/cv/' if is_cv else '/')
     metadata='<meta name="robots" content="noindex">' if not_found else f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">'
@@ -25,7 +25,7 @@ def shell(title,desc,body,prefix='',is_cv=False,not_found=False, practice_route=
         metadata=f'<meta name="robots" content="noindex"><link rel="canonical" href="{url}"><meta property="og:url" content="{url}">'
     extra_head=f'<link rel="stylesheet" href="{practice_assets}practice.css">' if practice_route else ''
     if practice_route:
-        module='app.mjs' if practice_assets else 'language.mjs'
+        module=practice_module or ('app.mjs' if practice_assets else 'language.mjs')
         extra_head+=f'<script type="module" src="{practice_assets}{module}"></script>'
         return f'''<!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}">{metadata}<script src="{prefix}theme.js"></script><link rel="stylesheet" href="{prefix}design/tokens.css">{extra_head}</head>
@@ -112,32 +112,66 @@ for name in ['index.html','styles.css','theme.js','assets','design','cv']:
     else:shutil.copy2(source,dest)
 practice_dir=dist/'wiskunde'
 practice_dir.mkdir()
-for name in ['app.mjs', 'graph.mjs', 'language.mjs', 'lesson.mjs', 'maths.mjs', 'session.mjs', 'stories.mjs', 'practice.css']:
+for name in ['app.mjs', 'graph.mjs', 'language.mjs', 'lesson.mjs', 'maths.mjs', 'session.mjs', 'stories.mjs', 'practice.css', 'render-math.mjs', 'algebra.mjs', 'algebra-bank.mjs', 'algebra-session.mjs']:
     shutil.copy2(ROOT/'wiskunde'/name,practice_dir/name)
-practice_slug='lineaire-formules-en-vergelijkingen'
-practice_title='Lineaire formules en vergelijkingen'
 practice_route='/wiskunde/'
-practice_desc = 'Oefen lineaire formules en vergelijkingen.'
 language_switch='''    <div id="languages" role="group" aria-label="Taal">
       <button type="button" id="nl" lang="nl" aria-pressed="true">Nederlands</button>
       <button type="button" id="en" lang="en" aria-pressed="false">English</button>
     </div>
 '''
+practice_source=ROOT/'wiskunde'
+practice_sections=[
+    {
+        'slug': 'lineaire-formules-en-vergelijkingen',
+        'title': ('Lineaire formules en vergelijkingen', 'Linear formulas and equations'),
+        'description': ('Oefen lineaire formules en vergelijkingen.', 'Practise linear formulas and equations.'),
+        'module': 'app.mjs',
+        'extra_actions': '<button type="button" id="previous-question" disabled></button>',
+        'extra_panel': (practice_source/'linear-graph.html').read_text(encoding='utf-8'),
+    },
+    {
+        'slug': 'rekenen-met-letters',
+        'title': ('Rekenen met Letters', 'Algebra with Letters'),
+        'description': ('Oefen met haakjes, breuken, machten en wetenschappelijke notatie.',
+                        'Practise brackets, fractions, powers and scientific notation.'),
+        'module': 'algebra.mjs',
+        'section_class': 'algebra',
+        'instruction': '<p id="instruction"></p>',
+    },
+]
+
+def practice_card(section):
+    slug=e(section['slug'])
+    nl,en=map(e, section['title'])
+    desc_nl,desc_en=map(e, section['description'])
+    return (f'<li class="question"><h2><a href="{slug}/" data-nl="{nl}" data-en="{en}">{nl}</a></h2>'
+            f'<p data-nl="{desc_nl}" data-en="{desc_en}">{desc_nl}</p></li>')
+
 practice_index=f'''<main id="main" class="wrap practice">
   <div class="practice-heading"><h1 id="practice-title">Wiskunde oefenen</h1></div>
   <ul class="practice-index">
-    <li class="question"><h2><a href="{practice_slug}/" data-nl="{practice_title}" data-en="Linear formulas and equations">{practice_title}</a></h2><p data-nl="{practice_desc}" data-en="Practise linear formulas and equations.">{practice_desc}</p></li>
+    {''.join(map(practice_card, practice_sections))}
   </ul>
 </main>'''
 (practice_dir/'index.html').write_text(shell(
-    'Wiskunde oefenen', practice_desc, practice_index,
+    'Wiskunde oefenen', 'Oefen wiskunde.', practice_index,
     '../', practice_route=practice_route), encoding='utf-8')
-practice_tool=practice_dir/practice_slug
-practice_tool.mkdir()
-practice_body=(ROOT/'wiskunde/page.html').read_text()
-(practice_tool/'index.html').write_text(shell(
-    practice_title, practice_desc, practice_body,
-    '../../', practice_route=f'{practice_route}{practice_slug}/', practice_assets='../'), encoding='utf-8')
+
+practice_template=(practice_source/'page.html').read_text(encoding='utf-8')
+for section in practice_sections:
+    slug=section['slug']
+    title=section['title'][0]
+    body=practice_template.format(title=e(title), **{
+        slot: section.get(slot, '') for slot in
+        ('section_class', 'instruction', 'extra_actions', 'extra_panel')
+    })
+    directory=practice_dir/slug
+    directory.mkdir()
+    (directory/'index.html').write_text(shell(
+        title, section['description'][0], body, '../../',
+        practice_route=f'{practice_route}{slug}/', practice_assets='../',
+        practice_module=section['module']), encoding='utf-8')
 shutil.copy2(out,dist/'assets/AlanOCinneide_CV.pdf')
 tracked_pdf=ROOT/'assets/AlanOCinneide_CV.pdf'
 if not tracked_pdf.exists() or tracked_pdf.read_bytes()!=out.read_bytes():

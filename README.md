@@ -59,3 +59,5 @@ The build generates `404.html`, `robots.txt`, `sitemap.xml` and Cloudflare `_hea
 ### Maths practice
 
 The practice index is at `/wiskunde/`. It links to the Dutch/English tool at `/wiskunde/lineaire-formules-en-vergelijkingen/`. Run `npm run build` followed by `npm run dev` to preview it locally. Run `node scripts/test-wiskunde.mjs` for seeded generator, solution, graph and rotation checks. The bilingual story templates live in `wiskunde/stories.mjs`.
+
+**Rekenen met Letters / Algebra with Letters** lives at `/wiskunde/rekenen-met-letters/`. Edit the bilingual question bank in `wiskunde/algebra-bank.mjs` and run `node scripts/test-algebra.mjs` to check bank coverage, mixed rotation and saved exercise state.

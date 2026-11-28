@@ -72,7 +72,8 @@ assert not list(public.rglob('notes.txt'))
 practice = public/'wiskunde'
 assert {file.name for file in practice.iterdir()} == {
     'index.html', 'practice.css', 'app.mjs', 'graph.mjs', 'language.mjs', 'lesson.mjs',
-    'maths.mjs', 'session.mjs', 'stories.mjs', 'lineaire-formules-en-vergelijkingen',
+    'maths.mjs', 'session.mjs', 'stories.mjs', 'lineaire-formules-en-vergelijkingen', 'render-math.mjs',
+    'algebra.mjs', 'algebra-bank.mjs', 'algebra-session.mjs', 'rekenen-met-letters',
 }
 practice_html = (practice/'index.html').read_text()
 assert '<html lang="nl">' in practice_html and 'content="noindex"' in practice_html
@@ -87,3 +88,10 @@ for page in (practice_html, tool_html):
 assert f'rel="canonical" href="{origin}/wiskunde/{tool_slug}/"' in tool_html
 assert 'id="practice-back" href="../"' in tool_html and 'src="../app.mjs"' in tool_html
 assert not list(public.rglob('quiz.jpeg'))
+
+algebra = practice/'rekenen-met-letters'
+assert {file.name for file in algebra.iterdir()} == {'index.html'}
+algebra_html = (algebra/'index.html').read_text()
+assert 'href="rekenen-met-letters/"' in practice_html and 'data-en="Algebra with Letters"' in practice_html
+assert f'rel="canonical" href="{origin}/wiskunde/rekenen-met-letters/"' in algebra_html
+assert 'src="../algebra.mjs"' in algebra_html and 'id="practice-back" href="../"' in algebra_html

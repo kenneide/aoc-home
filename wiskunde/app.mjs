@@ -1,3 +1,4 @@
+import {writeMath} from './render-math.mjs';
 import {topics,coord,q} from './maths.mjs';
 import {lesson,label} from './lesson.mjs';
 import {draw,defaultView} from './graph.mjs';
@@ -17,21 +18,6 @@ function renderGraph(){
   projection=draw(svg,model.graph,state.view??defaultView(model.graph),state.revealed,state.points,cursor);
   if(state.p.family==='plot'){
     $('point-summary').textContent=state.points.map((ps,i)=>ps.length?`${label(i)}: ${ps.map(p=>coord(...p.map(x=>q(x)))).join(', ')}`:'').filter(Boolean).join(' · ');
-  }
-}
-function writeMath(target, text) {
-  for(const chunk of text.split(/(⟦[^⟦⟧]+⟧)/g)){
-    if(!chunk.startsWith('⟦')) { target.append(chunk); continue; }
-    const ns='http://www.w3.org/1998/Math/MathML';
-    const math=document.createElementNS(ns,'math');
-    const stack=document.createElementNS(ns,'mfrac');
-    for(const value of chunk.slice(1,-1).split('¦')){
-      const token=document.createElementNS(ns,'mtext');
-      token.textContent=value;
-      stack.append(token);
-    }
-    math.append(stack);
-    target.append(math);
   }
 }
 function list(target,items){
