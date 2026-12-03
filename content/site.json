@@ -33,6 +33,11 @@
         "description": "A phone-first workout logger, with a demo and gym setup tools."
       },
       {
+        "title": "Chess Review",
+        "url": "https://alan-chess-review.abuzzbead21.chatgpt.site",
+        "description": "A private, browser-based chess coach for reviewing finished games and tracking progress."
+      },
+      {
         "title": "Design system",
         "url": "https://design.alanocinneide.com/",
         "description": "Shared colours, typography and reusable presentation templates."
