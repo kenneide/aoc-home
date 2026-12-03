@@ -65,3 +65,90 @@ assert.equal(restored.revealed, false);
 assert.equal(byId.get(restored.id).topic, '1.2');
 assert.deepEqual(restore('invalid'), fresh());
 console.log('Checked 150 bilingual exercises, 48 mixed rounds and saved exercise state.');
+
+// Evaluate the bank's small expression language without executing code.
+function numeric(source, variables) {
+  const clean = source.replace(/\s/gu, '').replaceAll('−','-');
+  const tokens = clean.match(/⟦[^⟦⟧]*⟧|\^\{[^}]+\}|\d+(?:\.\d+)?|[a-z]|[()+\-·×÷]/gu) ?? [];
+  assert.equal(tokens.join(''), clean, 'Unrecognised maths: ' + source);
+  let i = 0;
+  function atom() {
+    const token = tokens[i++];
+    if (token === '(') {
+      const value = sum();
+      assert.equal(tokens[i++], ')', 'Unbalanced brackets: ' + source);
+      return value;
+    }
+    if (token?.startsWith('⟦')) {
+      const [top,bottom] = token.slice(1,-1).split('¦');
+      return numeric(top,variables) / numeric(bottom,variables);
+    }
+    if (/^\d/.test(token ?? '')) return Number(token);
+    assert(Object.hasOwn(variables,token), 'Unrecognised term: ' + source);
+    return variables[token];
+  }
+  function signed() {
+    if (tokens[i] === '+' || tokens[i] === '-') return (tokens[i++] === '-' ? -1 : 1) * signed();
+    const base = atom();
+    return tokens[i]?.startsWith('^{') ? base ** numeric(tokens[i++].slice(2,-1),variables) : base;
+  }
+  function product() {
+    let value = signed();
+    while (i < tokens.length) {
+      const token = tokens[i];
+      if (token === '÷') { i++; value /= signed(); }
+      else if (token === '·' || token === '×') { i++; value *= signed(); }
+      else if (/^(?:[a-z\d(]|⟦)/u.test(token)) value *= signed();
+      else break;
+    }
+    return value;
+  }
+  function sum() {
+    let value = product();
+    while (tokens[i] === '+' || tokens[i] === '-') value += (tokens[i++] === '-' ? -1 : 1) * product();
+    return value;
+  }
+  const value = sum();
+  assert.equal(i, tokens.length, 'Unexpected tokens: ' + source);
+  assert(Number.isFinite(value), 'Non-finite test value: ' + source);
+  return value;
+}
+const names = 'abmnpqxy';
+const samples = [
+  [2,3,5,7,11,13,17,19], [-3,2,-7,4,5,-2,3,-4],
+  [0.5,-4,2.4,-3,1.3,1.7,-2.5,0.75],
+].map(values => Object.fromEntries([...names].map((name,i) => [name,values[i]])));
+function equalValue(actual, expected, context) {
+  assert(Math.abs(actual - expected) <= Math.max(Math.abs(expected),Math.abs(actual),1e-10) * 1e-10,
+    context + ': ' + actual + ' is not ' + expected);
+}
+let checkedSteps = 0;
+for (const q of bank) for (const part of q.parts) {
+  assert(part.steps.length >= 2, q.id + ' omits its calculation');
+  for (const step of part.steps) {
+    bilingual(step.explanation);
+    if (Array.isArray(step.unit)) bilingual(step.unit);
+    checkedSteps++;
+  }
+  if (q.group === 15) {
+    let expected;
+    for (const step of part.steps) {
+      const actual = numeric(step.math,{});
+      if (step.startsCalculation) expected = actual;
+      else equalValue(actual,expected,q.id + ' ' + step.math);
+    }
+    continue;
+  }
+  const original = q.prompt.math ? q.prompt.math : (() => {
+    const [amount,scale] = q.prompt.text[1].split(' ');
+    return amount + '×' + (scale === 'million' ? '1000000' : '1000000000');
+  })();
+  const allowed = samples.filter(variables => q.restrictions.every(factor => numeric(factor,variables) !== 0));
+  assert(allowed.length >= 2);
+  for (const variables of allowed) {
+    const expected = numeric(original,variables);
+    for (const step of part.steps) equalValue(numeric(step.math,variables),expected,q.id + ' ' + step.math);
+  }
+}
+assert(bank.find(q => q.id === '1.1-01-05').parts[0].steps.some(step => step.math === '3·x−3·2−2(x+5)'));
+console.log('Checked equivalence across ' + checkedSteps + ' explicit worked steps.');

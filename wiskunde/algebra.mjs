@@ -38,10 +38,13 @@ function renderSolution(question) {
   const sections = question.parts.map(({steps, unit, prompt}) => {
     const section = document.createElement('section');
     if (prompt) section.append(Object.assign(document.createElement('h3'), {textContent: localized(prompt)}));
-    steps.forEach(({explanation, math}, index) => {
+    steps.forEach(({explanation, math, unit: stepUnit, startsCalculation}, index) => {
       if (explanation) section.append(paragraph(localized(explanation)));
-      const row = equation(math);
-      if (index === steps.length - 1) {
+      const final = index === steps.length - 1;
+      const isContinuation = question.prompt.math || (index > 0 && !startsCalculation);
+      const row = equation((!final && isContinuation ? '= ' : '') + math);
+      if (stepUnit) row.append(' ' + (Array.isArray(stepUnit) ? localized(stepUnit) : stepUnit));
+      if (final) {
         row.classList.add('answer');
         row.prepend(t('Antwoord ', 'Answer '));
         if (unit) row.append(' ' + (Array.isArray(unit) ? localized(unit) : unit));
